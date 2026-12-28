@@ -38,8 +38,15 @@
   document.title = 'LFO ' + (isX ? 'X-CARD' : 'CARD GAME') + ' ｜ 實卡圖鑑';
   const library = isX ? window.LFO_X_CARDS : window.LFO_CARDS;
   // ND supplied the two original scan libraries. Credit each community scan separately.
-  const originals = library?.map(card => ({ contributor: 'ND', ...card }));
-  const submissions = (window.LFO_COMMUNITY?.[family] || []).map(card => ({ ...card, community: true }));
+  // These two moves share the same printed number. Copies of either move
+  // should stay together even after a new scan is contributed.
+  const variants = new Map([['神龍百裂拳','V021-1'],['真武之道','V021-2']]);
+  function catalogueEntry(card) {
+    if (!isX || card.id !== 'V021' || !variants.has(card.name)) return card;
+    return {...card, printedId:card.id, id:variants.get(card.name)};
+  }
+  const originals = library?.map(card => catalogueEntry({ contributor: 'ND', ...card }));
+  const submissions = (window.LFO_COMMUNITY?.[family] || []).map(card => catalogueEntry({ ...card, community: true }));
   const communityView = params.get('view') === 'community' && submissions.length > 0;
   const cards = communityView ? submissions : originals?.concat(submissions);
   const community = $('#community');
@@ -86,7 +93,7 @@
   for (const colour of backs) {
     const image = new Image();
     image.alt = '';
-    image.src = 'cards/backs/' + colour + '.webp?v=preview1';
+    image.src = 'cards/backs/' + colour + '.webp?v=050ec334faf2';
     $('.back-fan').append(image);
   }
   if (isX) {
@@ -112,7 +119,7 @@
     return;
   }
 
-  // The printed number identifies a design. Each source is a separate scan.
+  // Each catalogue number identifies a design. Each source is a separate scan.
   const groups = new Map();
   for (const card of cards) {
     const id = card.id === '無編號' ? '無編號-' + card.source : normalise(card.id);
@@ -122,10 +129,13 @@
   // Reserve numbers in the gallery only. A missing number is not a physical card.
   const collection = new Map();
   const series = new Map();
+  const occupied = new Set();
   for (const [id, group] of groups) {
     group.sort((a, b) => natural.compare(a.source, b.source));
     collection.set(id, { group });
-    const code = /^([a-z]+)(\d{3})$/.exec(id);
+    const printed = group[0].printedId ? normalise(group[0].printedId) : id;
+    occupied.add(printed);
+    const code = /^([a-z]+)(\d{3})$/.exec(printed);
     if (!code || communityView) continue;
     const [, prefix, number] = code;
     const max = Math.max(Number(number), series.get(prefix)?.max ?? 0);
@@ -134,7 +144,7 @@
   for (const [prefix, {max, kind}] of series) {
     for (let n = 1; n <= max; n++) {
       const id = prefix + String(n).padStart(3, '0');
-      if (!groups.has(id)) collection.set(id, { vacancy: { id: isX ? id.toUpperCase() : id, kind } });
+      if (!occupied.has(id)) collection.set(id, { vacancy: { id: isX ? id.toUpperCase() : id, kind } });
     }
   }
   const numberOrder = key => key === '待確認' ? 2 : key.startsWith('無編號-') ? 1 : 0;
@@ -233,19 +243,22 @@
       image.hidden = true;
       missing.hidden = false;
     };
-    const revision = '?v=preview1';
+    const revision = '?v=050ec334faf2';
     image.src = (card.community ? 'cards/community/' : images) + card.image + revision;
   }
 
   function render() {
     const term = normalise(query.value);
-    const shortCode = /^([a-z]+)([1-9]\d?)$/.exec(term);
+    const shortCode = /^([a-z]+)([1-9]\d?)(-\d+)?$/.exec(term);
     const matches = card => {
       if (kind && card.kind !== kind) return false;
       if (prefix && prefixOf(card) !== prefix) return false;
       if (!term) return true;
       const id = normalise(card.id);
-      if (shortCode) return id === shortCode[1] + shortCode[2].padStart(3, '0');
+      if (shortCode) {
+        const base = shortCode[1] + shortCode[2].padStart(3, '0');
+        return shortCode[3] ? id === base + shortCode[3] : normalise(card.printedId || card.id) === base;
+      }
       return id.includes(term)
         || card.items?.some(item => normalise(item).includes(term))
         || normalise(card.name || '').includes(term) || normalise(card.label || '').includes(term)
@@ -375,8 +388,13 @@
     $('#position').textContent = (current + 1) + ' / ' + results.length;
     $('#prev').disabled = $('#next').disabled = results.length === 1;
     scans.replaceChildren();
+    if (first.printedId) {
+      const printed = document.createElement('span');
+      printed.textContent = '原印卡號　' + first.printedId;
+      scans.append(printed);
+    }
     if (group.length === 1) {
-      scans.textContent = '掃描編號　' + first.source;
+      scans.append('掃描編號　' + first.source);
     } else {
       const label = document.createElement('span');
       label.textContent = '實卡掃描（' + group.length + ' 張）';
