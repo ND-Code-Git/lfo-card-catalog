@@ -147,7 +147,13 @@
       if (!occupied.has(id)) collection.set(id, { vacancy: { id: isX ? id.toUpperCase() : id, kind } });
     }
   }
-  const numberOrder = key => key === '待確認' ? 2 : key.startsWith('無編號-') ? 1 : 0;
+  function numberOrder(key) {
+    if (key === '待確認') return 4;
+    if (!isX) return 2;
+    // Show the special designs first without opening on a screen of empty SP slots.
+    if (/^sp\d/.test(key)) return collection.get(key).vacancy ? 3 : 0;
+    return key.startsWith('無編號-') ? 1 : 2;
+  }
   const ordered = [...collection.keys()].sort((a,b) =>
     numberOrder(a) - numberOrder(b) || natural.compare(a,b)).map(id => collection.get(id));
 
@@ -179,8 +185,11 @@
       if (!byPrefix.has(letter)) byPrefix.set(letter, new Set());
       byPrefix.get(letter).add(card.kind);
     }
-    const letters = [...byPrefix.keys()].filter(value => value !== 'SP').sort();
-    if (byPrefix.has('SP')) letters.unshift('SP');
+    const special = ['SP', '無編號'];
+    const letters = special.filter(value => byPrefix.has(value)).concat(
+      [...byPrefix.keys()].filter(value => !special.includes(value) && value !== '待確認').sort()
+    );
+    if (byPrefix.has('待確認')) letters.push('待確認');
     for (const value of ['', ...letters]) {
       const button = document.createElement('button');
       button.dataset.prefix = value;
@@ -439,6 +448,8 @@
     }
     for (const stat of ['atk', 'def', 'move']) $('#' + stat).textContent = card[stat] ?? '';
     $('#text').textContent = card.text;
+    const note = $('#scanNote');
+    note.hidden = !(isX && card.source === '28-05' && card.id === '待確認');
     $('#items').hidden = !card.items?.length;
     $('#items ul').replaceChildren(...(card.items || []).map(name => {
       const li = document.createElement('li');

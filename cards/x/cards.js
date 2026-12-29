@@ -358,5 +358,18 @@ window.LFO_X_CARDS = [
   {"id":"F015","name":"凶獸納卡拉","kind":"角色","element":"獸","atk":1700,"hit":"右","guard":"下","text":"","source":"43-04","image":"43-04.webp","label":"心心互牽戒子","hp":2500,"def":1200},
   {"id":"G008","name":"功夫女","kind":"角色","element":"人","atk":900,"hit":"下","guard":"左","text":"","source":"43-05","image":"43-05.webp","label":"護法聖衣","hp":1800,"def":1000},
   {"id":"J031","name":"龍戰護腕","kind":"道具","element":"","atk":0,"hit":"","guard":"","text":"主帥防守力+100","source":"43-06","image":"43-06.webp","label":"目標鎖定器"},
-  {"id":"J021","name":"龍戰之甲","kind":"道具","element":"","atk":0,"hit":"","guard":"","text":"主帥攻擊力+200","source":"43-08","image":"43-08.webp","label":"紅番召喚書"}
+  {"id":"J021","name":"龍戰之甲","kind":"道具","element":"","atk":0,"hit":"","guard":"","text":"主帥攻擊力+200","source":"43-08","image":"43-08.webp","label":"紅番召喚書"},
+  {"id":"E008","name":"蓮娜","kind":"角色","element":"魔","atk":1500,"hit":"上","guard":"下","text":"","source":"44-01","image":"44-01.webp","label":"蓮娜人物","hp":2200,"def":1100},
+  {"id":"Z005","name":"地龍追命箭","kind":"絕技","element":"人","atk":1300,"hit":"右","guard":"左","text":"• 和新生陸道使出合作攻勢，此卡攻擊力+500","source":"44-02","image":"44-02.webp"},
+  {"id":"A016","name":"菲沙","kind":"角色","element":"聖","atk":1100,"hit":"右","guard":"左","text":"","source":"44-03","image":"44-03.webp","label":"菲沙人物","link":"合","hp":1900,"def":1300},
+  {"id":"T004","name":"異獸角","kind":"絕技","element":"魔","atk":1300,"hit":"上","guard":"右","text":"• 成功攻擊，回復主帥+100體能","source":"44-04","image":"44-04.webp"},
+  {"id":"M013","name":"牢動破","kind":"絕技","element":"聖","atk":0,"hit":"","guard":"","text":"此卡使出時，要宣言兩個方向變成盾牌","source":"44-05","image":"44-05.webp"},
+  {"id":"M011","name":"天風烈","kind":"絕技","element":"聖","atk":1500,"hit":"右","guard":"下","text":"此卡可以選擇降低一半攻擊力，直接攻擊主帥","source":"44-06","image":"44-06.webp"},
+  {"id":"Z007","name":"滑翔刀","kind":"絕技","element":"人","atk":1300,"hit":"上","guard":"下","text":"• 成功攻擊，下回合對手不能使用道具卡","source":"44-07","image":"44-07.webp"},
+  {"id":"T010","name":"萬毒之身","kind":"絕技","element":"魔","atk":1250,"hit":"下","guard":"右","text":"此卡可自行選擇己方主帥，每-100體能，此卡攻擊力+150，此效能每回合最多使用5次","source":"44-08","image":"44-08.webp"},
+  {"id":"W006","name":"爆旋陀螺","kind":"絕技","element":"聖","atk":1600,"hit":"上","guard":"右","text":"• 敵方戰士卡的盾牌全被打破，但本卡也同時失去攻擊能力","source":"44-09","image":"44-09.webp"},
+  {"id":"T014","name":"深淵爆發","kind":"絕技","element":"魔","atk":1200,"hit":"左、下","guard":"","text":"從手牌中移除此卡，可從道具牌庫面抽取兩張卡","source":"45-01","image":"45-01.webp"},
+  {"id":"K020","name":"魔獸骨頭","kind":"道具","element":"","atk":0,"hit":"","guard":"","text":"敵方戰士卡的盾牌變成空白","source":"45-02","image":"45-02.webp"},
+  {"id":"E008","name":"蓮娜","kind":"角色","element":"魔","atk":1500,"hit":"上","guard":"下","text":"","source":"45-03","image":"45-03.webp","label":"蓮娜人物","hp":2200,"def":1100},
+  {"id":"K015","name":"英雄勳章","kind":"道具","element":"","atk":0,"hit":"","guard":"","text":"• 對手戰士卡失去特效","source":"45-04","image":"45-04.webp"}
 ];
