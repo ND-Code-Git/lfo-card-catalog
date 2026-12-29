@@ -321,7 +321,7 @@ window.LFO_X_CARDS = [
   {"id":"A038","name":"幻音紫鈴","kind":"角色","element":"聖","atk":1500,"hit":"右","guard":"左","text":"","source":"38-02","image":"38-02.webp","label":"新生米兒服裝","link":"合","hp":2000,"def":1200},
   {"id":"A041","name":"布村哭（普通版）","kind":"角色","element":"聖","atk":2000,"hit":"左","guard":"右","text":"","source":"38-03","image":"38-03.webp","label":"納米亞笛","hp":2000,"def":1000},
   {"id":"A042","name":"武官（普通版）","kind":"角色","element":"聖","atk":2500,"hit":"上、下","guard":"","text":"","source":"38-04","image":"38-04.webp","label":"爺爺的手記","hp":1500,"def":1000},
-  {"id":"B008","name":"蓮娜","kind":"角色","element":"魔","atk":1500,"hit":"上","guard":"下","text":"","source":"38-05","image":"38-05.webp","label":"蓮娜人物","hp":2200,"def":1100},
+  {"id":"E008","name":"蓮娜","kind":"角色","element":"魔","atk":1500,"hit":"上","guard":"下","text":"","source":"38-05","image":"38-05.webp","label":"蓮娜人物","hp":2200,"def":1100},
   {"id":"R006","name":"合一力量","kind":"絕技","element":"人","atk":"???","hit":"下","guard":"","text":"己方主帥血量低於500時，從戰士牌庫面兩張卡送到墓地，此卡攻擊力等同此效果抽牌的戰士卡攻擊力總和。","source":"38-06","image":"38-06.webp","label":"火・念源體"},
   {"id":"G009","name":"撒卡","kind":"角色","element":"人","atk":1200,"hit":"左","guard":"右","text":"","source":"38-07","image":"38-07.webp","label":"撒卡人物","hp":2100,"def":1000},
   {"id":"A019","name":"強化霍雷","kind":"角色","element":"聖","atk":1400,"hit":"右","guard":"下","text":"","source":"39-01","image":"39-01.webp","label":"風精靈盾牌","hp":1900,"def":1200},
