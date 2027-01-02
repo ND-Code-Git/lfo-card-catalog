@@ -244,6 +244,10 @@ h1::after {
 .count svg { width: 16px; height: 16px; }
 .meta { display: flex; gap: 10px; align-items: center; font-size: 13px; font-weight: 500; color: var(--soft); }
 .id { color: var(--gold); font: 600 14px var(--mono); }
+.edition:empty { display: none; }
+.edition { display: block; margin-top: 5px; color: var(--soft); font-size: 13px; line-height: 1.45; text-wrap: pretty; }
+.edition.misprint { color: #ffb38c; }
+.details .edition { margin: -14px 0 18px; font-size: 15px; }
 .kind { display: inline-flex; align-items: center; gap: inherit; }
 .kind::before { content: ""; width: 1px; height: 12px; background: #9fbbb84a; }
 [data-element="0"] { --tone: #85c5ff; }

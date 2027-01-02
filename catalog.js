@@ -37,18 +37,82 @@
   document.querySelector('.series [data-series="' + family + '"]').setAttribute('aria-current', 'page');
   document.title = 'LFO ' + (isX ? 'X-CARD' : 'CARD GAME') + ' ｜ 實卡圖鑑';
   const library = isX ? window.LFO_X_CARDS : window.LFO_CARDS;
-  // ND supplied the two original scan libraries. Credit each community scan separately.
-  // These two moves share the same printed number. Copies of either move
-  // should stay together even after a new scan is contributed.
-  const variants = new Map([['神龍百裂拳','V021-1'],['真武之道','V021-2']]);
-  function catalogueEntry(card) {
-    if (!isX || card.id !== 'V021' || !variants.has(card.name)) return card;
-    return {...card, printedId:card.id, id:variants.get(card.name)};
+  // Corrections checked against the printed faces. Keep the game, archive and
+  // upload records on their original IDs. Only change the gallery's own copies.
+  const corrections = {
+    '01-02': { atk: 4 },
+    '01-06': { text: '〈突擊〉支付〈聖〉元力2點，獲得〈直擊〉直到回合結束。甲賀派唯一的傳人，為了報殺父之仇，到處流浪修練。' },
+    '01-08': { label: '黃帝之盾' },
+    '03-07': { label: '河童召喚書' },
+    '03-09': { label: '武士肩甲' },
+    '07-05': { label: '破空閃' },
+    'P00094': { label: '破空閃' },
+    '09-07': { name: '酋空咒' },
+    '11-06': { text: '（隨時）（使用時）每犧任何數量的〈獸〉元力卡1張，1位角色獲得（攻+2）直到回合結束，不能使用多於4次' }
+  };
+  // Each reference scan fixes a suffix and a short description. Additional
+  // copies match by content, independently of the current view or sort order.
+  const references = {
+    c011: [['22-05'], ['P00131']],
+    c023: [['01-06', '支付聖元力獲得直擊'], ['P00145', '進場時可立即攻擊']],
+    c024: [['P00139', '主階段回復 1 點'], ['P00149', '防禦 · 回合結束時回復 1 點']],
+    c026: [['01-08'], ['P00021']],
+    c064: [['03-07'], ['P00126']],
+    c067: [['03-09', '卡底印「武士肩甲」'], ['P00127', '卡底印「卡比召喚書」']],
+    s011: [['P00099', '費用 4 · 不能復活'], ['P00100', '費用 5 · 對手防禦角色']],
+    s016: [['06-06', '隨時 · 攻擊狀態角色'], ['P00085', '對手攻擊狀態角色']],
+    s017: [['06-07', '費用 2 · 直到回合結束'], ['P00102', '費用 3 · 直到對手回合結束']],
+    s041: [['07-03', '攻 5 或以下 · 不能復活'], ['P00089', '對手攻擊力 5 或以下']],
+    s042: [['07-04', '消滅所有面對的角色'], ['P00090', '悟地在場立即生效']],
+    s047: [['07-05', '卡底印「破空閃」'], ['P00150', '錯版 · 卡底誤印愛心轟炸']],
+    s048: [['07-06', '費用 4 · 正 × 4'], ['P00141', '費用 3 · 正 × 2']],
+    s063: [['08-02', '費用 5 · 聖 × 3'], ['P00018', '費用 4 · 正 × 3']],
+    s114: [['09-05', '費用 4 · 正 × 4'], ['P00105', '費用 3 · 正 × 2']],
+    V021: [['P00013'], ['P00016']]
+  };
+  function contentKey(card, compareLabel) {
+    const {id, name, kind, subtype, e, cost, need, atk, def, move, element, hp, hit, guard, link, items} = card;
+    let rules = normalise(card.text || '').replace(/[，,。()〈〉「」"！!]/g, '');
+    // Both printings describe the same exception for defending characters.
+    if (id === 's047') rules = rules.replace('角色則無效', '角色無效');
+    return JSON.stringify([name, kind, subtype, e, cost, need, atk, def, move, element, hp,
+      hit, guard, link, items, rules, compareLabel ? card.label : null]);
   }
-  const originals = library?.map(card => catalogueEntry({ contributor: 'ND', ...card }));
-  const submissions = (window.LFO_COMMUNITY?.[family] || []).map(card => catalogueEntry({ ...card, community: true }));
+  function assignEditions(scans) {
+    const byNumber = new Map();
+    for (const card of scans) {
+      if (!/^[a-z]+\d{3}$/i.test(card.id)) continue;
+      if (!byNumber.has(card.id)) byNumber.set(card.id, []);
+      byNumber.get(card.id).push(card);
+    }
+    for (const [number, copies] of byNumber) {
+      if (copies.length < 2) continue;
+      const compareLabel = new Set(copies.map(c => c.label).filter(Boolean)).size > 1;
+      const key = card => contentKey(card, compareLabel);
+      const versions = new Map();
+      function register(card, note) {
+        const signature = key(card);
+        if (versions.has(signature)) return;
+        const suffix = number === 'V021' ? versions.size + 1 : String.fromCharCode(97 + versions.size);
+        versions.set(signature, { id: number.toUpperCase() + '-' + suffix, printedId: number, editionNote: note });
+      }
+      for (const [source, note] of references[number] || []) {
+        const card = copies.find(c => c.source === source);
+        if (card) register(card, note);
+      }
+      for (const card of copies) register(card);
+      if (versions.size > 1) {
+        for (const card of copies) Object.assign(card, versions.get(key(card)));
+      }
+    }
+  }
+  const originals = library?.map(card => ({ contributor: 'ND', ...card }));
+  const submissions = (window.LFO_COMMUNITY?.[family] || []).map(card => ({ ...card, community: true }));
+  const fullLibrary = originals?.concat(submissions);
+  if (!isX) for (const card of fullLibrary || []) Object.assign(card, corrections[card.source]);
+  assignEditions(fullLibrary || submissions);
   const communityView = params.get('view') === 'community' && submissions.length > 0;
-  const cards = communityView ? submissions : originals?.concat(submissions);
+  const cards = communityView ? submissions : fullLibrary;
   const community = $('#community');
   const other = isX ? 'card' : 'x';
   const target = submissions.length ? family : other;
@@ -237,6 +301,12 @@
 
   function metadata(container, card) {
     container.querySelector('.id').textContent = card.id;
+    const edition = container.querySelector('.edition');
+    const misprint = card.printedId === 's047' && card.label === '愛心轟炸';
+    edition.classList.toggle('misprint', misprint);
+    edition.textContent = misprint && container.classList.contains('details')
+      ? '錯版 · 卡底獎品名誤印為「愛心轟炸」，應為「破空閃」。'
+      : card.editionNote || '';
     container.querySelector('.kind').textContent = card.link ? card.kind + ' · ' + card.link : card.kind;
     const element = container.querySelector('.element');
     element.textContent = isX ? (card.element ? card.element + '系' : '') : elements[card.e] ?? '';
@@ -258,7 +328,7 @@
 
   function render() {
     const term = normalise(query.value);
-    const shortCode = /^([a-z]+)([1-9]\d?)(-\d+)?$/.exec(term);
+    const shortCode = /^([a-z]+)([1-9]\d?|\d{3})(-[a-z]|-\d+)?$/.exec(term);
     const matches = card => {
       if (kind && card.kind !== kind) return false;
       if (prefix && prefixOf(card) !== prefix) return false;
@@ -271,6 +341,7 @@
       return id.includes(term)
         || card.items?.some(item => normalise(item).includes(term))
         || normalise(card.name || '').includes(term) || normalise(card.label || '').includes(term)
+        || normalise(card.editionNote || '').includes(term)
         || normalise(card.kind).includes(term)
         || (isX && (normalise(card.element ? card.element + '系' : '').includes(term)
           || normalise(card.link || '').includes(term)));
@@ -563,6 +634,7 @@
   });
 
   $('.tools').hidden = false;
+  query.value = params.get('q') || '';
   render();
   // A direct link can select a specific physical copy.
   const source = params.get('source');

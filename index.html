@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b171b">
   <meta name="description" content="LFO CARD GAME 及 X-CARD 實卡圖鑑，按卡號、名稱或類別搜尋，放大查看實卡細節。">
   <title>LFO CARD GAME 與 X-CARD ｜ 實卡圖鑑</title>
-  <link rel="stylesheet" href="catalog.css?v=special1">
+  <link rel="stylesheet" href="catalog.css?v=editions2">
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -110,6 +110,7 @@
         <span class="count"><svg aria-hidden="true"><use href="#copies"/></svg><span></span></span>
       </span>
       <span class="meta"><span class="id"></span><span class="kind"></span><span class="element"></span></span>
+      <span class="edition"></span>
     </button>
   </template>
 
@@ -127,11 +128,12 @@
         <span class="missing" hidden><svg aria-hidden="true"><use href="#no-photo"/></svg>未能載入卡圖</span>
       </div>
       <section class="info">
-        <div id="scans" role="group" aria-label="選擇同一卡號的實卡掃描"></div>
+        <div id="scans" role="group" aria-label="選擇同一版本的實卡掃描"></div>
         <p id="credit" aria-live="polite" hidden></p>
         <div class="details" aria-live="polite">
           <p class="meta"><span class="id"></span><span class="kind"></span><span class="element"></span></p>
           <h2 id="name"></h2>
+          <p class="edition"></p>
           <dl class="costs">
             <div><dt>總費用</dt><dd id="cost"></dd></div>
             <div><dt>所需屬性元力</dt><dd id="need"></dd></div>
@@ -161,6 +163,6 @@
   <script src="cards/cards.js?v=8fc5dc5b5e24"></script>
   <script src="cards/x/cards.js?v=e32ddd87b871"></script>
   <script src="cards/community/cards.js?v=bf90536b587f"></script>
-  <script src="catalog.js?v=a96ebc21d55f"></script>
+  <script src="catalog.js?v=90448a448ed0"></script>
 </body>
 </html>
